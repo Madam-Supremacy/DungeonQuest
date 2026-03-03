@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dungeon Quest</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #ffcc00;
+    }
+    #output {
+      background-color: #2e2e2e;
+      padding: 15px;
+      border-radius: 5px;
+      height: 400px;
+      overflow-y: auto;
+      white-space: pre-line;
+      margin-bottom: 10px;
+      font-family: monospace;
+    }
+    #commandInput {
+      width: 70%;
+      padding: 10px;
+      font-size: 16px;
+    }
+    #sendButton {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #ffcc00;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #sendButton:hover {
+      background-color: #e6b800;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dungeon Quest</h1>
+
+  <div id="output">Welcome to Dungeon Quest!\nType a command below to begin.\n</div>
+
+  <input type="text" id="commandInput" placeholder="Enter command (look, go north, attack Goblin...)" autofocus>
+  <button id="sendButton" onclick="sendCommand()">Send</button>
+
+  <script>
+    const outputDiv = document.getElementById('output');
+    const input = document.getElementById('commandInput');
+
+    // Replace this with your Render backend URL if deployed
+    const API_URL = 'http://localhost:8080/api/command';
+
+    async function sendCommand() {
+      const rawInput = input.value.trim();
+      if (!rawInput) return;
+
+      // Split command and arguments
+      const parts = rawInput.split(' ');
+      const cmd = parts[0];
+      const args = parts.slice(1).join(' ');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd, args: args })
+        });
+
+        const data = await response.json();
+        appendOutput(`> ${rawInput}\n${data.message}\n`);
+
+      } catch (err) {
+        appendOutput(`Error: Could not reach the server.\n`);
+        console.error(err);
+      }
+
+      input.value = '';
+      input.focus();
+    }
+
+    function appendOutput(message) {
+      outputDiv.textContent += message + '\n';
+      outputDiv.scrollTop = outputDiv.scrollHeight;
+    }
+
+    // Enter key triggers the command
+    input.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        sendCommand();
+      }
+    });
+  </script>
+
+</body>
+</html>
